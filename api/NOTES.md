@@ -57,3 +57,33 @@ Base encoded component: `SELECT%0A%20%20%60codigo%60%2C%0A%20%20%60ruta%60%2C%0A
   * *Buses routes card*
 
   * *Buses routes traverse*
+### Running the finder
+
+With Docker, from the root of the repository (needs `dumps/` filled, see below):
+
+```sh
+docker compose up -d --build    # web http://localhost:3000, API http://localhost:8080
+docker compose down
+```
+
+Without Docker, from `api/`:
+
+```sh
+node scraper/getKML.js       # route maps   -> dumps/kml, dumps/db/routes.json
+node scraper/getStreets.js   # OSM streets  -> dumps/db/streets.json
+cargo run --release --bin finder -- "Carrera 27 # 36-14" "Centro Comercial Cacique"
+cargo run --release --bin finder -- clean        # -> dumps/db/clean.json
+cargo run --release --bin finder -- serve 8080   # API, endpoints in finder/server.rs
+```
+
+The web page (`web/`) uses that API, with `serve` running:
+
+```sh
+cd ../web && pnpm install && pnpm dev   # http://localhost:5173
+```
+
+`API_URL` points it to another address of the API. `pnpm build` leaves static files in `web/dist`,
+which need `/api` forwarded to the server.
+
+* Street addresses are solved offline as the corner of two streets, the house plate is ignored. Add the town (`, Girón`) when it is not Bucaramanga.
+* Named places are sent to Nominatim (OpenStreetMap), limited to one request per second.

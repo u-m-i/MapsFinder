@@ -25,7 +25,7 @@ The problem is next: Given two coordinates, an origin an destine, _within a vali
 
 > To see more about Socrates we can use the documentation: `https://dev.socrata.com/consumers/getting-started.html`
 
-All retreived data and scripts is being saved under `/data` and `NOTES.md` is there to find any clarification.
+All retreived data and scripts is being saved under `/api` and `NOTES.md` is there to find any clarification.
 
 #### Buses routes description patterns
 
@@ -206,3 +206,11 @@ Is possible to use the `Circle` (`https://developers.google.com/maps/documentati
 
 > For sites with higher traffic, you will have to pay for each additional 1,000 requests. Fees vary, depending on the API used and the total number of requests. As an example, the cost of Maps Javascript API, after exceeding 28,500 requests, is $7 for each additional 1,000 requests (above 100,000 requests, the cost per 1,000 requests decreases)
 
+
+### Notes
+
+Quirks of the scraped markup (`maps.xml`) found while extracting every `mid` in `scraper/getKML.js`:
+
+* Only the first panel has `class="vc_tta-panel vc_active"`, the rest are just `class="vc_tta-panel"`, so split by `class="vc_tta-panel[ "]`, not by `"vc_tta-panel "`.
+* In route 56 the `RECORRIDO` label is wrapped in `<p>` tags and preceded by empty `<p>&nbsp;</p>` lines, so the label cell must allow tags and `&nbsp;` around the text.
+* Route codes are not always numbers (e.g. `28 A`), keep `routeCode` as a string.

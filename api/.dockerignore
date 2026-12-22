@@ -1,0 +1,4 @@
+# Only the sources are built into the image, dumps/ is mounted at run time
+target
+dumps
+scraper

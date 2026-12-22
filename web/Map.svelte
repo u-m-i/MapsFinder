@@ -1,44 +1,49 @@
 <script>
+  import L from 'leaflet'
+  import 'leaflet/dist/leaflet.css'
 
-  import { onMount } from "svelte";
+  /**
+   * lines: GeoJSON to highlight. network: GeoJSON drawn faintly behind.
+   * points: [{ lat, lng, label }]. onpick receives "lat,lng" of a click
+   */
+  let { lines = null, network = null, points = [], onpick } = $props()
 
-  let mapElement;
+  let map = $state.raw(null)
 
-    function initMap(google) {
-      // Initialize the Map centered on Bucaramanga, Colombia
-      /** @type {google.maps.LatLng} */
-      const bucaramanga = { lat: 7.11391, lng: -73.1198 };
+  function create(node) {
+    const created = L.map(node).setView([7.11391, -73.1198], 13)
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap contributors',
+    }).addTo(created)
+    created.on('click', ({ latlng }) => onpick(`${latlng.lat.toFixed(5)},${latlng.lng.toFixed(5)}`))
+    map = created
+    return () => created.remove()
+  }
 
-      map = new google.maps.Map(document.getElementById("map"), {
-        zoom: 13,
-        center: bucaramanga,
-        mapTypeControl: false
-      });
+  // Labels are set as text: route data is not trusted
+  const text = (value) => Object.assign(document.createElement('span'), { textContent: value })
 
-      directionsService = new google.maps.DirectionsService();
-      directionsRenderer = new google.maps.DirectionsRenderer({
-        map: map,
-        draggable: true // Allows users to dynamically change the route by dragging markers
-      });
+  $effect(() => {
+    if (!map || !network) return
+    const layer = L.geoJSON(network, { style: { color: '#4285f4', weight: 1.5, opacity: 0.5 } }).addTo(map)
+    layer.bringToBack()
+    return () => layer.remove()
+  })
 
-      // Optional: Recalculate if the user drags the route on the map
-      directionsRenderer.addListener("directions_changed", () => {
-        const directions = directionsRenderer.getDirections();
-        if (directions) {
-          // This logs the summary of the dynamically changed route
-          console.log("Route dynamically updated. Distance:", directions.routes[0].legs[0].distance.text);
-        }
-      });
-
-      document.getElementById("route-finder").onclick = calculateAndDisplayRoute;
+  $effect(() => {
+    if (!map) return
+    const layer = L.featureGroup().addTo(map)
+    for (const point of points) {
+      L.circleMarker([point.lat, point.lng]).bindTooltip(text(point.label)).addTo(layer)
     }
-
-    onMount(async () => {
-
-    const { Place } = await window.google.maps.importLibrary("places");
-
-    initMap(window.google);
-    });
+    if (lines) L.geoJSON(lines, { style: { color: '#c00', weight: 5 } }).addTo(layer)
+    if (layer.getLayers().length) map.fitBounds(layer.getBounds(), { padding: [30, 30] })
+    return () => layer.remove()
+  })
 </script>
 
-<div bind:this={mapElement}></div>
+<div {@attach create}></div>
+
+<style>
+  div { flex: 1; min-height: 0; }
+</style>

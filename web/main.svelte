@@ -1,97 +1,164 @@
-<!-- <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAnWWgrVioUDz3-wFjlSunUsGG4u9srYSs&libraries=places&callback=initMap" async defer> -->
 <script>
-  import Map from "./Map";
+  import { onMount } from 'svelte'
+  import { getNetwork, getRoute, getRoutes, getTrips } from './api.js'
+  import Map from './Map.svelte'
+  import SearchBar from './SearchBar.svelte'
 
-    let directionsService;
-    let directionsRenderer;
-    /**
-     * @type {*}
-     */
-    const state = {
-      inputs: {
-        origin: undefined,
-        destination: undefined,
-      }
-    };
+  // /?from=…&to=… runs that search, so a result can be shared
+  const asked = new URLSearchParams(location.search)
 
+  let from = $state(asked.get('from') ?? '')
+  let to = $state(asked.get('to') ?? '')
+  let walk = $state(Number(asked.get('walk')) || 500)
 
-    function setupAutocomplete(location) {
-      const box = document.getElementById("route-box");
+  let routes = $state.raw([])
+  let selected = $state('')
+  let found = $state.raw(null) // answer of /api/trips
+  let trip = $state.raw(null) // the one of `found` being shown
+  let route = $state.raw(null) // answer of /api/routes/{code}
+  let network = $state.raw(null)
+  let showNetwork = $state(false)
+  let error = $state('')
+  let busy = $state(false)
 
-      /* Set a locationBias */
+  let lines = $derived(trip?.geometry ?? (route && { type: 'FeatureCollection', features: route.features }))
+  let points = $derived(found ? [found.from, found.to] : [])
 
-      // Bias the search results towards Bucaramanga, Colombia
-      // Search API
-      // const options = {
-      //   componentRestrictions: { country: 'co' }, // Colombia
-      //   fields: ['place_id', 'geometry', 'name', 'formatted_address'],
-      // };
-
-      const options = {
-        includedRegionCodes: ["co"],
-        locationBias: location,
-      };
-
-      state.inputs.origin = new google.maps.places.PlaceAutocompleteElement(options);
-      state.inputs.destination = new google.maps.places.PlaceAutocompleteElement(options);
-
-      // originInput.addEventListener('place_changed', calculateAndDisplayRoute);
-      // destInput.addEventListener('place_changed', calculateAndDisplayRoute);
-
-      box.append(state.inputs.origin, state.inputs.destination);
-      // destinationLabel.appendChild(destInput);
+  // Only the answer of the last request is used
+  let latest = 0
+  async function load(request, use) {
+    const id = ++latest
+    busy = true
+    error = ''
+    try {
+      const body = await request()
+      if (id === latest) use(body)
+    } catch (failure) {
+      if (id === latest) error = failure.message
     }
+    if (id === latest) busy = false
+  }
 
-    function calculateAndDisplayRoute() {
-      const start = state.inputs.origin.Eg.value;
-      const end = state.inputs.destination.Eg.value;
+  function clear() {
+    found = trip = route = null
+  }
 
-      // Only run if both fields have values
-      if (!start || !end) {
-        return;
+  function search() {
+    clear()
+    selected = ''
+    history.replaceState(null, '', `?${new URLSearchParams({ from, to, walk })}`)
+    load(() => getTrips(from, to, walk), (body) => {
+      found = body
+      trip = body.trips[0] ?? null
+    })
+  }
+
+  function showRoute() {
+    clear()
+    if (selected) load(() => getRoute(selected), (body) => (route = body))
+  }
+
+  async function toggleNetwork() {
+    if (showNetwork && !network) {
+      try {
+        network = await getNetwork()
+      } catch (failure) {
+        error = failure.message
+        showNetwork = false
       }
-
-
-      // Request the route
-      const request = {
-        origin: start,
-        destination: end,
-        travelMode: google.maps.TravelMode.DRIVING,
-        unitSystem: google.maps.UnitSystem.METRIC, // Use kilometers
-      };
-
-      directionsService.route(request, (response, status) => {
-        if (status === 'OK') {
-          directionsRenderer.setDirections(response);
-        } else {
-          // Display an error to the user if the route could not be found
-          window.alert('Could not find a route: ' + status);
-          directionsRenderer.setDirections({ routes: [] }); // Clear any previous route
-        }
-      });
     }
+  }
+
+  // First click sets the origin, the next one the destination
+  function pick(place) {
+    if (!from || to) {
+      from = place
+      to = ''
+    } else {
+      to = place
+    }
+  }
+
+  onMount(() => {
+    load(getRoutes, (body) => {
+      routes = body
+      if (from && to) search()
+    })
+  })
 </script>
 
-<svelte:head>
-  <title>Dynamic Route Tracing - Bucaramanga</title>
-  <link type="text/css" rel="stylesheet" href="./fast.css"/>
-  <script>
-    (g => { var h, a, k, p = "The Google Maps JavaScript API", c = "google", l = "importLibrary", q = "__ib__", m = document, b = window; b = b[c] || (b[c] = {}); var d = b.maps || (b.maps = {}), r = new Set, e = new URLSearchParams, u = () => h || (h = new Promise(async (f, n) => { await (a = m.createElement("script")); e.set("libraries", [...r] + ""); for (k in g) e.set(k.replace(/[A-Z]/g, t => "_" + t[0].toLowerCase()), g[k]); e.set("callback", c + ".maps." + q); a.src = `https://maps.${c}apis.com/maps/api/js?` + e; d[q] = f; a.onerror = () => h = n(Error(p + " could not load.")); a.nonce = m.querySelector("script[nonce]")?.nonce || ""; m.head.append(a) })); d[l] ? console.warn(p + " only loads once. Ignoring:", g) : d[l] = (f, ...n) => r.add(f) && u().then(() => d[l](f, ...n)) })({
-      key: "AIzaSyAnWWgrVioUDz3-wFjlSunUsGG4u9srYSs",
-      v: "weekly",
-    });
-  </script>
-</svelte:head>
+{#snippet directions(legs)}
+  <ol>
+    {#each legs as leg}
+      <li>{leg.heading} on {leg.street} ({leg.meters} m)</li>
+    {/each}
+  </ol>
+{/snippet}
 
-<body>
-  <div id="route-box">
-    <!-- <label id="origin-label"></label>
-    <label id="destination-label"></label> -->
-    <button id="route-finder">
-      Find Route
-    </button>
-  </div>
+<main>
+  <aside>
+    <SearchBar bind:from bind:to bind:walk {busy} onsearch={search} />
 
-  <div id="map"></div>
-  <Map></Map>
-</body>
+    <select bind:value={selected} onchange={showRoute}>
+      <option value="">Show a whole route…</option>
+      {#each routes as { code, title }}
+        <option value={code}>{code} · {title}</option>
+      {/each}
+    </select>
+
+    <label><input type="checkbox" bind:checked={showNetwork} onchange={toggleNetwork}> Show every line</label>
+
+    {#if error}<p class="error" role="alert">{error}</p>{/if}
+
+    {#if found}
+      <p>From {found.from.label} to {found.to.label}</p>
+      {#if !trip}
+        <p>No direct route. Walk further or try places closer to a bus line.</p>
+      {/if}
+      {#if !trip || found.walkingMinutes < found.trips[0].estimatedMinutes}
+        <p>Walking there is about {found.walkingMinutes} min.</p>
+      {/if}
+      {#each found.trips as other}
+        <button class={['trip', other === trip && 'active']} onclick={() => (trip = other)}>
+          {other.route} · ~{other.estimatedMinutes} min · {other.title}
+        </button>
+      {/each}
+    {/if}
+
+    {#if trip}
+      <h3>Route {trip.route}: walk {trip.walkToMeters} m</h3>
+      <p>Board at {trip.board}</p>
+      {@render directions(trip.directions)}
+      <p>Get off at {trip.alight}, then walk {trip.walkFromMeters} m</p>
+    {/if}
+
+    {#if route}
+      <h3>{route.card.code} · {route.card.title}</h3>
+      {#if route.card.company}<p>{route.card.company}</p>{/if}
+      {#if route.card.sign}<p>Sign: {route.card.sign}</p>{/if}
+      {#if route.card.firstDeparture}<p>Runs {route.card.firstDeparture} to {route.card.lastDeparture}</p>{/if}
+      {#if route.card.minutesBetweenBusesPeak}
+        <p>A bus every {route.card.minutesBetweenBusesPeak} min at peak hours</p>
+      {/if}
+      {@render directions(route.streets)}
+    {/if}
+  </aside>
+
+  <Map {lines} network={showNetwork ? network : null} {points} onpick={pick} />
+</main>
+
+<style>
+  :global(body) { margin: 0; font: 14px system-ui, sans-serif; }
+  main { display: flex; height: 100vh; }
+  aside { display: flex; flex-direction: column; gap: 8px; width: 360px; overflow-y: auto; padding: 12px; box-sizing: border-box; }
+  aside > :global(*) { flex-shrink: 0; margin: 0; }
+  select, .trip { padding: 8px; font: inherit; }
+  .trip { text-align: left; cursor: pointer; }
+  .active { border: 2px solid #c00; }
+  .error { color: #c00; }
+  ol { padding-left: 20px; }
+  @media (max-width: 700px) {
+    main { flex-direction: column; }
+    aside { width: 100%; height: 50vh; }
+  }
+</style>

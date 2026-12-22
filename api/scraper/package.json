@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Utility script and package",
   "license": "ISC",
-  "author": "",
+  "author": "u-m-i",
   "type": "module",
   "main": "index.js",
   "scripts": {
