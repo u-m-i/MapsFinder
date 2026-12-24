@@ -53,11 +53,10 @@ Base encoded component: `SELECT%0A%20%20%60codigo%60%2C%0A%20%20%60ruta%60%2C%0A
 
 ### Enquiries
 
-  * *Buses available hours*
- 
-  * *Buses routes card*
+  **Buses available hours**
+  **Buses routes card**
+  **Buses routes traverse**
 
-  * *Buses routes traverse*
 ### Running the finder
 
 With Docker, from the root of the repository (needs `dumps/` filled, see below):
