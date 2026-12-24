@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Utility script and package",
   "license": "ISC",
-  "author": "",
+  "author": "u-m-i",
   "type": "module",
   "main": "index.js",
   "scripts": {
@@ -12,6 +12,7 @@
   "dependencies": {
     "dotenv": "^17.2.3",
     "puppeteer": "^24.36.0",
+    "scrapper": "link:",
     "w3c-xmlserializer": "^5.0.0"
   }
 }

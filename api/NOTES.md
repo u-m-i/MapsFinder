@@ -1,8 +1,13 @@
 
+## Why this stack?
+
+Because I like Rust and I want to exercise it the most, and this is a good opportunity to do so. Even if it is a bit _dumb_.
+Refer, for instance, to this lovely [answer](https://users.rust-lang.org/t/rust-in-data-science-issue/97169/2).
+
 ### Under the json Folder
 
 *buses.json*: describe the properties of each bus and its route. state: dirty.
-taken from: `https://www.datos.gov.co/resource/kcdt-jbvj.json`. also can be taken at: `https://www.datos.gov.co/api/odata/v4/kcdt-jbvj` comment: use GET without any Auth header to get the JSON.
+taken from: `https://www.datos.gov.co/resource/kcdt-jbvj.json`. also can be taken at: `https://www.datos.gov.co/api/odata/v4/kcdt-jbvj` comment: use `GET` without any Auth header to get the JSON.
 
 
 *carrera-33.json*: buses that have this avenue included on its route. state: dirty.
@@ -46,7 +51,6 @@ Documentation: `https://support.socrata.com/hc/en-us/articles/115005364207-Acces
 
 Base encoded component: `SELECT%0A%20%20%60codigo%60%2C%0A%20%20%60ruta%60%2C%0A%20%20%60terminal%60%2C%0A%20%20%60empresa%60%2C%0A%20%20%60cartel_de_ruta_ida%60%2C%0A%20%20%60recorrido%60%2C%0A%20%20%60capacidad_minima%60%2C%0A%20%20%60capacidad_maxima%60%2C%0A%20%20%60frecuencia_de_despacho_hora_pico%60%2C%0A%20%20%60hora_primer_despacho%60%2C%0A%20%20%60hora_ultimo_despacho%60%2C%0A%20%20%60long_km%60%2C%0A%20%20%60servicio%60%2C%0A%20%20%60clase%60%2C%0A%20%20%60cartel_de_ruta_regreso%60%2C%0A%20%20%60frecuencia_despacho_hora_valle%60/page/filter`
 
-
 ### Enquiries
 
   * *Buses available hours*
@@ -54,3 +58,33 @@ Base encoded component: `SELECT%0A%20%20%60codigo%60%2C%0A%20%20%60ruta%60%2C%0A
   * *Buses routes card*
 
   * *Buses routes traverse*
+### Running the finder
+
+With Docker, from the root of the repository (needs `dumps/` filled, see below):
+
+```sh
+docker compose up -d --build    # web http://localhost:3000, API http://localhost:8080
+docker compose down
+```
+
+Without Docker, from `api/`:
+
+```sh
+node scraper/getKML.js       # route maps   -> dumps/kml, dumps/db/routes.json
+node scraper/getStreets.js   # OSM streets  -> dumps/db/streets.json
+cargo run --release --bin finder -- "Carrera 27 # 36-14" "Centro Comercial Cacique"
+cargo run --release --bin finder -- clean        # -> dumps/db/clean.json
+cargo run --release --bin finder -- serve 8080   # API, endpoints in finder/server.rs
+```
+
+The web page (`web/`) uses that API, with `serve` running:
+
+```sh
+cd ../web && pnpm install && pnpm dev   # http://localhost:5173
+```
+
+`API_URL` points it to another address of the API. `pnpm build` leaves static files in `web/dist`,
+which need `/api` forwarded to the server.
+
+* Street addresses are solved offline as the corner of two streets, the house plate is ignored. Add the town (`, Girón`) when it is not Bucaramanga.
+* Named places are sent to Nominatim (OpenStreetMap), limited to one request per second.
