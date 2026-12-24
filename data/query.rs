@@ -16,10 +16,12 @@ fn main() {
 
   let json_data: Value = serde_json::from_reader(reader).unwrap();
 
+  printl!("{}", json_data.toValue<string>().unwrap());
 }
 
 
 /* 
+
 JMESPath Repository: https://github.com/jmespath/jmespath.rs
         Documentation: https://docs.rs/jmespath/latest/jmespath/
 */

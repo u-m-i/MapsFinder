@@ -4,9 +4,9 @@ A route finder working with Google Maps.
 
 ## Goals
 
-1. Clean the primary data (Currently at)
+1. Acquire all the possible data (Currently at)
 2. Query information about each traverse
-3. Use the information + Google Maps
+  2.1 Use the information + Google Maps Geocoding
 
 ### 1. Clean the primary data (Data mining)
 
@@ -41,11 +41,22 @@ Every map has an iframe like this:
 
 Every map is under the `<div class="wpb_text_column wpb_content_element">` node parent, but the parent of the 'component', is `<div class="vc_tta-panel vc_active>"` and at the same all the map parents have a container `<div class="vc_tta-panels-container">`.
 
+If the `id` attribute of the  `<div class="vc_tta-panel vc_active>"` complains to uniqueness, so if saved, then it is possible to store and later use them for repeteaded enquires.
+
 ### 2. Query information about each route
 
-Once the data is cleaned and easy to traverse, how we enquire it?
+### 2.1 Use the information + Google Maps
 
-### 3. Use the information + Google Maps
+### Geocoding 
+
+Geocoding overview: `https://developers.google.com/maps/documentation/geocoding/overview`
+
+Starting with Geocoding: `https://developers.google.com/maps/documentation/geocoding/guides-v3/requests-geocoding`
+
+Convert the directions of each `bus.ruta` into a collection of latitude longtiude coordinates.
+
+
+### Auto Complete
 
 * Search API for using the `autoComplete`
 
@@ -64,13 +75,19 @@ We use `LatLng`(`https://developers.google.com/maps/documentation/javascript/ref
 
 Is possible to use the `Circle` (`https://developers.google.com/maps/documentation/javascript/reference/polygon?hl=es-419#CircleOptions`)
 
+### Google Pricing
+
+New Places API : `https://developers.google.com/maps/billing-and-pricing/pricing#places-pricing`
+
 ### Tutorials
 
-[Embed and customize maps](https://smultron.software/blog/embed-and-customize-google-maps)
+* [Geocoding overview](https://developers.google.com/maps/documentation/geocoding/overview)
 
-> The easiest way (but also the one that gives you the least amount of control) is to embed the map view via an iframe directly from Google Maps.
 
-> So if you need to embed a map with multiple markers, information on the coverage of a selected service, or enrich it with interactions or data that are not publicly available, it is worth turning to a specialist with such a task.
+* [Embed and customize maps](https://smultron.software/blog/embed-and-customize-google-maps)
 
-> For sites with higher traffic, you will have to pay for each additional 1,000 requests. Fees vary, depending on the API used and the total number of requests. As an example, the cost of Maps Javascript API, after exceeding 28,500 requests, is $7 for each additional 1,000 requests (above 100,000 requests, the cost per 1,000 requests decreases)
+  > The easiest way (but also the one that gives you the least amount of control) is to embed the map view via an iframe directly from Google Maps.
 
+  > So if you need to embed a map with multiple markers, information on the coverage of a selected service, or enrich it with interactions or data that are not publicly available, it is worth turning to a specialist with such a task.
+
+  > For sites with higher traffic, you will have to pay for each additional 1,000 requests. Fees vary, depending on the API used and the total number of requests. As an example, the cost of Maps Javascript API, after exceeding 28,500 requests, is $7 for each additional 1,000 requests (above 100,000 requests, the cost per 1,000 requests decreases)

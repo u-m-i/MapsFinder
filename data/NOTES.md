@@ -1,5 +1,4 @@
 
-
 ### Under the json Folder
 
 *buses.json*: describe the properties of each bus and its route. state: dirty.
@@ -35,6 +34,7 @@ Observations
 
 * `"hora_primer_despacho"` and `"hora_ultimo_despacho"` is not always present
 * `"ruta"` have separated with a hyphen '-' a value within.
+* `empresa` may have a prefix before the name of the enterprise: "OPERACIÓN AUTORIZADA A"
 
 * Ibid. Sometimes is possible to see a '- -', meaning that a place was deleted or it was a mistake from who wrote them.
 * Ibid.  meaning that they end exactly at where they started.
