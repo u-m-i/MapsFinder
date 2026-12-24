@@ -1,6 +1,6 @@
 <script>
   import { onMount } from 'svelte'
-  import { getNetwork, getRoute, getRoutes, getTrips } from './api.js'
+  import { getNetwork, getRoute, getRoutes, getTrips } from './bootstrapRouter.js'
   import Map from './Map.svelte'
   import SearchBar from './SearchBar.svelte'
 
