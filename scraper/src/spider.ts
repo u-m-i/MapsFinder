@@ -1,6 +1,8 @@
 import type { PathLike } from "fs"
 import type { Page } from "puppeteer"
 
+import puppeteer from "puppeteer"
+
 type Settings = {
     target: Target
     output: Buffer
@@ -8,10 +10,9 @@ type Settings = {
 }
 
 type Target = {
-    targetUrl: string
+    targetUrl: URL
     queries: Record<string, string>
 }
-
 
 class Spider {
 
@@ -35,8 +36,33 @@ class Spider {
 
     const result = await this.page.$eval(query, (node) => node.innerHTML ); // Page could change
 
+    console.assert(result.length > 0)
+
     return callback(result);
   }
+
+}
+
+async function exampleUsage() {
+
+  // —  Initial setup
+
+  const browser = await puppeteer.launch({ headless: true });
+  const page = await browser.newPage();
+
+  const spider = new Spider(
+    {
+      targetUrl: new URL(`https://www.amb.gov.co/rutas-publico-colectivo-complementario/`),
+      queries: {"mapsContainer": "div.vc_tta-panels-container"}
+    },
+    page
+  );
+
+  // — Main loop
+
+  spider.run<Boolean>("mapsContainer", (result: string) => {
+    return result.length > 0
+  })
 }
 
 export { Spider }
