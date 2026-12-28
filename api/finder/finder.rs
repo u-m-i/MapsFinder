@@ -316,9 +316,10 @@ fn run() -> Result<(), String> {
         "clean" => return write_clean(&routes, &streets),
         "serve" => {
             let port = match input.get(1) {
-                Some(port) => port.parse().map_err(|_| format!("'{port}' is not a port"))?,
-                None => 8080,
+                Some(port) => port.clone(),
+                None => std::env::var("PORT").unwrap_or_else(|_| "8080".into()),
             };
+            let port = port.parse().map_err(|_| format!("'{port}' is not a port"))?;
             return server::serve(&routes, &streets, port);
         }
         _ => {}

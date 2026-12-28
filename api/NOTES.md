@@ -66,6 +66,8 @@ docker compose up -d --build    # web http://localhost:3000, API http://localhos
 docker compose down
 ```
 
+`API_PORT` and `WEB_PORT` change those ports, from the shell or from a `.env` file (copy `.env.example`).
+
 Without Docker, from `api/`:
 
 ```sh

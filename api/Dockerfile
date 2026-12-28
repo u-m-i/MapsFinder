@@ -8,7 +8,7 @@ RUN cargo build --release --locked --bin finder
 
 FROM debian:bookworm-slim
 COPY --from=build /app/target/release/finder /usr/local/bin/finder
-ENV HOST=0.0.0.0
+ENV HOST=0.0.0.0 PORT=8080
 USER nobody
-EXPOSE 8080
-CMD ["finder", "serve", "8080"]
+EXPOSE $PORT
+CMD ["finder", "serve"]

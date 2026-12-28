@@ -7,5 +7,8 @@ COPY . .
 RUN pnpm build
 
 FROM nginx:1.29-alpine
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+# The image replaces the variables of the templates when it starts
+ENV PORT=80 API_URL=http://api:8080
+COPY nginx.conf /etc/nginx/templates/default.conf.template
 COPY --from=build /app/dist /usr/share/nginx/html
+EXPOSE $PORT
