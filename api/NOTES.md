@@ -84,7 +84,7 @@ The web page (`web/`) uses that API, with `serve` running:
 cd ../web && pnpm install && pnpm dev   # http://localhost:5173
 ```
 
-`API_URL` points it to another address of the API. `pnpm build` leaves static files in `web/dist`,
+It looks for the API in `API_PORT`, also read from `.env`, or in `API_URL` when it is at another address. `pnpm build` leaves static files in `web/dist`,
 which need `/api` forwarded to the server.
 
 * Street addresses are solved offline as the corner of two streets, the house plate is ignored. Add the town (`, Girón`) when it is not Bucaramanga.

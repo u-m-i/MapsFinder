@@ -1,11 +1,17 @@
 import { svelte } from '@sveltejs/vite-plugin-svelte'
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 
-// The API is `finder serve`. Proxying it keeps the page and the API on one origin
-const api = { '/api': process.env.API_URL ?? 'http://127.0.0.1:8080' }
+export default defineConfig(({ mode }) => {
+    // Same `.env` as compose, the variables of the shell win over it
+    const { API_PORT = '8080', API_URL = `http://127.0.0.1:${API_PORT}` } =
+        loadEnv(mode, `${import.meta.dirname}/..`, 'API_')
 
-export default defineConfig({
-    plugins: [svelte()],
-    server: { proxy: api },
-    preview: { proxy: api },
+    // The API is `finder serve`. Proxying it keeps the page and the API on one origin
+    const api = { '/api': API_URL }
+
+    return {
+        plugins: [svelte()],
+        server: { proxy: api },
+        preview: { proxy: api },
+    }
 })
