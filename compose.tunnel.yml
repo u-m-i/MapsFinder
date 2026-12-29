@@ -1,0 +1,13 @@
+# Publishes the page on a temporary https://….trycloudflare.com address, open to anyone who has it.
+# Browsers only share the location of the device over HTTPS, so other devices need this.
+#
+#   docker compose -f compose.yaml -f compose.tunnel.yml up -d --build
+#   docker compose -f compose.yaml -f compose.tunnel.yml logs tunnel | grep trycloudflare
+#   docker compose -f compose.yaml -f compose.tunnel.yml rm -sf tunnel    # stop publishing
+services:
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate --url http://web:${WEB_PORT:-3000}
+    depends_on:
+      - web
+    # No `restart`: a reboot should not publish the page again by itself

@@ -68,6 +68,16 @@ docker compose down
 
 `API_PORT` and `WEB_PORT` change those ports, from the shell or from a `.env` file (copy `.env.example`).
 
+To open it from another device, publish it with a Cloudflare tunnel. It needs no account, and the address changes each time the tunnel starts:
+
+```sh
+docker compose -f compose.yaml -f compose.tunnel.yml up -d --build
+docker compose -f compose.yaml -f compose.tunnel.yml logs tunnel | grep trycloudflare
+docker compose -f compose.yaml -f compose.tunnel.yml rm -sf tunnel    # stop publishing
+```
+
+A new address may take several minutes to resolve ([cloudflared#1835](https://github.com/cloudflare/cloudflared/issues/1835)). Wait instead of restarting the tunnel, that asks for another address. Anyone with the address can use the page. "Use my location" needs HTTPS (the tunnel) or `localhost`.
+
 Without Docker, from `api/`:
 
 ```sh
