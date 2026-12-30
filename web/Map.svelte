@@ -4,9 +4,9 @@
 
   /**
    * lines: GeoJSON to highlight. network: GeoJSON drawn faintly behind.
-   * points: [{ lat, lng, label }]. onpick receives "lat,lng" of a click
+   * points: [{ lat, lng, label }]
    */
-  let { lines = null, network = null, points = [], onpick } = $props()
+  let { lines = null, network = null, points = [] } = $props()
 
   let map = $state.raw(null)
 
@@ -15,7 +15,6 @@
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '© OpenStreetMap contributors',
     }).addTo(created)
-    created.on('click', ({ latlng }) => onpick(`${latlng.lat.toFixed(5)},${latlng.lng.toFixed(5)}`))
     map = created
     return () => created.remove()
   }

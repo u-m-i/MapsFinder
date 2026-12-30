@@ -19,6 +19,9 @@
     problem = ''
     try {
       const { latitude, longitude, accuracy } = await getPosition()
+
+      console.log("Using user location")
+
       const place = `${latitude.toFixed(5)},${longitude.toFixed(5)}`
       const { label } = await getPlace(place)
       here = { place, label, accuracy: Math.round(accuracy) }
@@ -40,7 +43,7 @@
   {#if problem}<p class="error" role="alert">{problem}</p>{/if}
   {#if here && here.place === from}<p>Near {here.label} (±{here.accuracy} m)</p>{/if}
   <label>To
-    <input bind:value={to} placeholder="Or click the map" required>
+    <input bind:value={to} placeholder="An address, a place or lat,lng" required>
   </label>
   <label>Walk up to {walk} m
     <input type="range" min="100" max="1500" step="100" bind:value={walk}>

@@ -69,16 +69,6 @@
     }
   }
 
-  // First click sets the origin, the next one the destination
-  function pick(place) {
-    if (!from || to) {
-      from = place
-      to = ''
-    } else {
-      to = place
-    }
-  }
-
   onMount(() => {
     load(getRoutes, (body) => {
       routes = body
@@ -144,7 +134,7 @@
     {/if}
   </aside>
 
-  <Map {lines} network={showNetwork ? network : null} {points} onpick={pick} />
+  <Map {lines} network={showNetwork ? network : null} {points} />
 </main>
 
 <style>
