@@ -1,0 +1,13 @@
+# Serves the page with Vite from the files in `web/`: saving one updates the browser, without rebuilding.
+#
+#   docker compose -f compose.yaml -f compose.dev.yml up -d --build web
+#   docker compose up -d --build web    # back to the nginx build
+services:
+  web:
+    build:
+      target: build
+    command: node_modules/.bin/vite --host 0.0.0.0 --port ${WEB_PORT:-3000} --strictPort
+    volumes:
+      - ./web:/app
+      # Keeps the dependencies of the image, instead of the ones of the host
+      - /app/node_modules
